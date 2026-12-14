@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VendeAgil - Calculadoras de Ventas</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #4a90e2;
+            --primary-dark: #3a7cb8;
+            --secondary: #50e3c2;
+            --dark: #2d3748;
+            --light: #f7fafc;
+            --gray: #718096;
+            --white: #ffffff;
+            --danger: #e53e3e;
+            --success: #38a169;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+
+        header {
+            background: rgba(45, 55, 72, 0.95);
+            padding: 20px 0;
+            margin-bottom: 30px;
+            text-align: center;
+            border-bottom: 4px solid var(--primary);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 { font-size: 2.8rem; margin-bottom: 10px; color: var(--white); text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); }
+        p { color: rgba(255, 255, 255, 0.9); font-size: 1.1rem; }
+
+        .nav-container {
+            display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 30px;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid var(--primary);
+            color: var(--white); padding: 15px 30px;
+            border-radius: 50px; font-weight: 600; cursor: pointer; transition: all 0.3s;
+            font-size: 1.1rem; display: flex; align-items: center; gap: 10px;
+        }
+
+        .nav-btn:hover, .nav-btn.active { background: var(--primary); color: var(--white); box-shadow: 0 8px 25px rgba(74, 144, 226, 0.5); }
+
+        .calculator-section { background: var(--white); border-radius: 24px; padding: 30px; margin-bottom: 30px; box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15); }
+
+        .section-title { color: var(--dark); font-size: 1.8rem; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 3px solid var(--primary); display: flex; align-items: center; gap: 10px; }
+        .sub-title { color: var(--gray); margin-bottom: 30px; font-size: 1.1rem; }
+
+        .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 25px; }
+        .calc-card { background: var(--light); border-radius: 16px; padding: 25px; border: 2px solid rgba(74, 144, 226, 0.15); transition: all 0.3s; position: relative; }
+        .calc-card:hover { border-color: var(--primary); box-shadow: 0 10px 30px rgba(74, 144, 226, 0.2); }
+
+        .calc-card-icon { width: 60px; height: 60px; background: var(--primary); color: var(--white); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin-bottom: 15px; }
+        .calc-card h3 { color: var(--dark); margin-bottom: 10px; font-size: 1.3rem; }
+        .calc-card p { color: var(--gray); font-size: 0.95rem; margin-bottom: 20px; }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 8px; color: var(--dark); font-weight: 600; font-size: 0.9rem; }
+        .form-group input, .form-group select { width: 100%; padding: 14px 16px; border: 2px solid #cbd5e0; border-radius: 10px; font-size: 1rem; transition: border-color 0.3s; }
+        .form-group input:focus, .form-group select:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.15); }
+
+        .result-box { background: var(--dark); color: var(--white); padding: 20px; border-radius: 12px; margin-top: 25px; text-align: center; }
+        .result-value { font-size: 2.2rem; font-weight: 700; margin: 15px 0; color: var(--secondary); }
+
+        .btn-group { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+        .btn { padding: 14px 28px; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; display: inline-flex; align-items: center; gap: 8px; min-width: 130px; }
+        .btn-primary { background: var(--primary); color: var(--white); box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3); }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+        .btn-copy { background: var(--success); color: var(--white); }
+        .btn-copy:hover { background: #2ea04f; }
+
+        .whatsapp-btn { margin-top: 15px; background: var(--success); color: var(--white); border: none; padding: 12px 24px; border-radius: 8px; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; transition: all 0.3s; }
+        .whatsapp-btn:hover { background: #2ea04f; }
+
+        @media (max-width: 900px) {
+            .calc-grid { grid-template-columns: 1fr; }
+            h1 { font-size: 2rem; }
+            .nav-btn { padding: 12px 20px; font-size: 1rem; }
+            .section-title { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 VendeAgil</h1>
+            <p>Calculadoras profesionales para comerciantes y emprendedores</p>
+        </header>
+
+        <div class="nav-container">
+            <div class="nav-btn active" onclick="showSection('index')">🏠 Inicio</div>
+            <div class="nav-btn" onclick="showSection('comerciante')">📦 Comerciante</div>
+            <div class="nav-btn" onclick="showSection('emprendedor')">🛠️ Emprendedor</div>
+        </div>
+
+        <section id="index" class="calculator-section">
+            <h2 class="section-title"><span>👋</span> Bienvenido a VendeAgil</h2>
+            <p class="sub-title">Selecciona una sección para usar las herramientas específicas</p>
+            <div class="calc-grid">
+                <div class="calc-card">
+                    <div class="calc-card-icon">📦</div>
+                    <h3>Comerciante</h3>
+                    <p>Simulador de cuotas, descuentos y divisas</p>
+                    <a href="#comerciante" style="color: var(--primary); text-decoration: none; font-weight: 600;">Ver calculadoras ↓</a>
+                </div>
+                <div class="calc-card">
+                    <div class="calc-card-icon">🛠️</div>
+                    <h3>Emprendedor</h3>
+                    <p>Calculadora de precio, margen y producción 3D</p>
+                    <a href="#emprendedor" style="color: var(--secondary); text-decoration: none; font-weight: 600;">Ver calculadoras ↓</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="comerciante" class="calculator-section">
+            <h2 class="section-title"><span>📦</span> Apartado: Comerciante</h2>
+            <p class="sub-title">Herramientas para optimizar tus ventas y pagos</p>
+
+            <div class="calc-grid">
+                <div class="calc-card">
+                    <div class="calc-card-icon">💰</div>
+                    <h3>Simulador de Cuotas</h3>
+                    <p>Calcula cada cuota de una venta financiada</p>
+                    <form id="formCuotas" onsubmit="calcularCuotas(event)">
+                        <div class="form-group"><label>Monto de venta base ($)</label>
+                            <input type="number" id="inputMonta" min="100" step="0.01" placeholder="1000">
+                        </div>
+                        <div class="form-group"><label>Cantidad de cuotas</label>
+                            <select id="inputCuotas">
+                                <option value="3">3 cuotas</option>
+                                <option value="6">6 cuotas</option>
+                                <option value="12">12 cuotas</option>
+                                <option value="18">18 cuotas</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Recargo / Interés (%)</label>
+                            <input type="number" id="inputRecargo" min="0" step="0.1" placeholder="10" value="10">
+                        </div>
+                        <div class="result-box" id="resCuotas">
+                            <div class="result-label">Valor de cuota:</div>
+                            <div class="result-value" id="valCuota">$0.00</div>
+                            <div style="margin-top: 5px; color: #718096; font-size: 0.9rem;">Total: $<span id="valTotal">$0.00</span></div>
+                        </div>
+                        <div class="btn-group">
+                            <button type="submit" class="btn btn-primary">🔢 Calcular</button>
+                            <button type="button" class="btn btn-copy" onclick="copiarWhatsAppCuotas()">📱 WhatsApp</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="calc-card">
+                    <div class="calc-card-icon">💳</div>
+                    <h3>Medios de Pago</h3>
+                    <p>Comparativa de precios según método de pago</p>
+                    <form id="formPagos" onsubmit="calcularPagos(event)">
+                        <div class="form-group"><label>Precio de lista ($)</label>
+                            <input type="number" id="inputLista" min="100" step="0.01" placeholder="1000">
+                        </div>
+                        <div class="form-group"><label>Descuento Efectivo (%)</label>
+                            <input type="number" id="inputDescuento" min="0" max="30" step="0.1" placeholder="10">
+                        </div>
+                        <div class="form-group"><label>Recargo Tarjeta (%)</label>
+                            <input type="number" id="inputRecargoTarjeta" min="0" max="30" step="0.1" placeholder="10">
+                        </div>
+                        <div class="result-box" id="resPagos">
+                            <div class="result-label">COMPARATIVA:</div>
+                            <div style="color: #48bb78; margin: 5px 0;">💰 Efectivo: $<span id="valContado">$0.00</span></div>
+                            <div style="color: #ff6b6b; margin: 5px 0;">💳 Tarjeta: $<span id="valTarjeta">$0.00</span></div>
+                        </div>
+                        <div class="btn-group">
+                            <button type="submit" class="btn btn-primary">💳 Calcular</button>
+                            <button type="button" class="btn btn-copy" onclick="copiarWhatsAppPagos()">📱 WhatsApp</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="calc-card">
+                    <div class="calc-card-icon">🌍</div>
+                    <h3>Conversión Divisas</h3>
+                    <p>Convierte montos entre monedas</p>
+                    <form id="formDivisas" onsubmit="calcularDivisas(event)">
+                        <div class="form-group"><label>Monto a convertir ($)</label>
+                            <input type="number" id="inputMonto" min="1" step="0.01" placeholder="1000">
+                        </div>
+                        <div class="form-group"><label>Moneda de origen</label>
+                            <select id="monedaOrig">
+                                <option value="ARS">ARS - Pesos</option>
+                                <option value="USD">USD - Dólares</option>
+                                <option value="EUR">EUR - Euros</option>
+                                <option value="MXN">MXN - Pesos Mexicanos</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Moneda de destino</label>
+                            <select id="monedaDest">
+                                <option value="USD">→ USD (Dólares)</option>
+                                <option value="ARS">→ ARS (Pesos)</option>
+                                <option value="EUR">→ EUR (Euros)</option>
+                                <option value="MXN">→ MXN (Pesos)</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Cotización MEP ($)</label>
+                            <input type="number" id="cotizacion" min="2000" max="25000" step="0.1" placeholder="2000">
+                        </div>
+                        <div class="result-box" id="resDivisas">
+                            <div class="result-label">RESULTADO:</div>
+                            <div class="result-value" id="valResultado">$0.00</div>
+                        </div>
+                        <div class="btn-group">
+                            <button type="submit" class="btn btn-primary">🔄 Convertir</button>
+                            <button type="button" class="btn btn-copy" onclick="copiarWhatsAppDivisas()">📱 WhatsApp</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section id="emprendedor" class="calculator-section">
+            <h2 class="section-title"><span>🛠️</span> Apartado: Emprendedor</h2>
+            <p class="sub-title">Herramientas para precios y producción 3D</p>
+
+            <div class="calc-grid">
+                <div class="calc-card">
+                    <div class="calc-card-icon">📈</div>
+                    <h3>Precio y Margen</h3>
+                    <p>Calcula precio de venta y ganancia estimada</p>
+                    <form id="formPrecio" onsubmit="calcularPrecio(event)">
+                        <div class="form-group"><label>Costo base ($)</label>
+                            <input type="number" id="inputCosto" min="10" step="0.01" placeholder="100">
+                        </div>
+                        <div class="form-group"><label>Margen de ganancia (%)</label>
+                            <input type="number" id="inputMargen" min="20" max="200" step="5" placeholder="50">
+                        </div>
+                        <div class="form-group"><label>Impuestos y comisiones (%)</label>
+                            <input type="number" id="inputImpuestos" min="0" max="50" step="0.1" placeholder="0">
+                        </div>
+                        <div class="result-box" id="resPrecio">
+                            <div class="result-label">PRECIO SUGERIDO:</div>
+                            <div class="result-value" id="valPrecio">$0.00</div>
+                        </div>
+                        <div class="btn-group">
+                            <button type="submit" class="btn btn-primary">💰 Calcular</button>
+                            <button type="button" class="btn btn-copy" onclick="copiarWhatsAppPrecio()">📱 WhatsApp</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="calc-card">
+                    <div class="calc-card-icon">🖨️</div>
+                    <h3>Impresión 3D</h3>
+                    <p>Calcula costo completo de producción</p>
+                    <form id="formImpresion" onsubmit="calcularImpresion(event)">
+                        <div class="form-group"><label>Tipo de Material</label>
+                            <select id="tipoMaterial">
+                                <option value="filamento">Filamento</option>
+                                <option value="resina">Resina</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Cantidad de material (g/ml)</label>
+                            <input type="number" id="inputMaterial" min="1" step="0.1" placeholder="100">
+                        </div>
+                        <div class="form-group"><label>Costo por kilo/litro ($)</label>
+                            <input type="number" id="inputCostoMaterial" min="10" max="500" step="0.1" placeholder="30">
+                        </div>
+                        <div class="form-group"><label>Margen por fallas (%)</label>
+                            <input type="number" id="inputMerma" min="0" max="50" step="1" placeholder="10">
+                        </div>
+                        <div class="form-group"><label>Horas de impresión</label>
+                            <input type="number" id="inputHoras" min="1" step="0.1" placeholder="5">
+                        </div>
+                        <div class="form-group"><label>Costo por hora ($)</label>
+                            <input type="number" id="inputCostoHora" min="1" max="100" step="0.1" placeholder="10">
+                        </div>
+                        <div class="form-group"><label>Posprocesado (horas)</label>
+                            <input type="number" id="inputPosprocesado" min="1" step="0.5" placeholder="1">
+                        </div>
+                        <div class="form-group"><label>Extras (insumos/packaging $)</label>
+                            <input type="number" id="inputExtras" min="0" step="0.1" placeholder="0">
+                        </div>
+                        <div class="form-group"><label>Margen del producto (%)</label>
+                            <input type="number" id="inputProducto" min="20" max="150" step="5" placeholder="100">
+                        </div>
+                        <div class="result-box" id="resImpresion">
+                            <div class="result-label">PRECIO SUGERIDO:</div>
+                            <div class="result-value" id="valImpresion">$0.00</div>
+                        </div>
+                        <div class="btn-group">
+                            <button type="submit" class="btn btn-primary">🛠️ Calcular</button>
+                            <button type="button" class="btn btn-copy" onclick="copiarWhatsAppImpresion()">📱 WhatsApp</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // === CÁLCULOS DE CUOTAS ===
+        function calcularCuotas(e) {
+            e.preventDefault();
+            const monta = parseFloat(document.getElementById('inputMonta').value) || 0;
+            const cuotas = parseInt(document.getElementById('inputCuotas').value) || 3;
+            const recargo = parseFloat(document.getElementById('inputRecargo').value) || 10;
+
+            const totalFinanciado = monta * (1 + recargo / 100);
+            const cuota = totalFinanciado / cuotas;
+            const diferencia = totalFinanciado - monta;
+
+            document.getElementById('valCuota').textContent = '$' + cuota.toFixed(2);
+            document.getElementById('valTotal').textContent = totalFinanciado.toFixed(2);
+        }
+
+        function copiarWhatsAppCuotas() {
+            const texto = `📦 SIMULADOR DE CUOTAS
+Monto: $${document.getElementById('inputMonta').value}
+Cuotas: ${document.getElementById('inputCuotas').value}
+Recargo: ${document.getElementById('inputRecargo').value}%
+
+======
+$${document.getElementById('valCuota').textContent} por cuota
+Total: $${document.getElementById('valTotal').textContent}`;
+            navigator.clipboard.writeText(texto).then(() => alert('¡Copiado al portapapeles para WhatsApp!'));
+        }
+
+        // === CÁLCULOS DE PAGOS ===
+        function calcularPagos(e) {
+            e.preventDefault();
+            const precioLista = parseFloat(document.getElementById('inputLista').value) || 100;
+            const descuento = parseFloat(document.getElementById('inputDescuento').value) || 0;
+            const recargoTarjeta = parseFloat(document.getElementById('inputRecargoTarjeta').value) || 0;
+
+            const pagoContado = precioLista * (1 - descuento / 100);
+            const pagoTarjeta = precioLista * (1 + recargoTarjeta / 100);
+            const ahorroContado = precioLista - pagoContado;
+            const recargoTarjetaValor = precioLista * (recargoTarjeta / 100);
+
+            document.getElementById('valContado').textContent = '$' + pagoContado.toFixed(2);
+            document.getElementById('valTarjeta').textContent = '$' + pagoTarjeta.toFixed(2);
+        }
+
+        function copiarWhatsAppPagos() {
+            const texto = `💳 COMPARATIVA DE PAGOS
+Precio lista: $${document.getElementById('inputLista').value}
+
+Efectivo: $${document.getElementById('valContado').textContent} (Ahorraste: -$${ahorroContado.toFixed(2)})
+Tarjeta: $${document.getElementById('valTarjeta').textContent} (+$${recargoTarjetaValor.toFixed(2)} recargo)`;
+            navigator.clipboard.writeText(texto).then(() => alert('¡Copiado al portapapeles para WhatsApp!'));
+        }
+
+        // === CÁLCULOS DE DIVISAS ===
+        function calcularDivisas(e) {
+            e.preventDefault();
+            const monto = parseFloat(document.getElementById('inputMonto').value) || 1;
+            const monedaOrig = document.getElementById('monedaOrig').value;
+            const monedaDest = document.getElementById('monedaDest').value;
+            const cotizacion = parseFloat(document.getElementById('cotizacion').value) || 2000;
+
+            let resultado;
+            if (monedaOrig === 'ARS' && monedaDest === 'USD') resultado = monto / cotizacion;
+            else if (monedaOrig === 'USD' && monedaDest === 'ARS') resultado = monto * cotizacion;
+            else if (monedaOrig === 'EUR' && monedaDest === 'USD') resultado = monto * (2100 / cotizacion);
+            else if (monedaOrig === 'MXN' && monedaDest === 'USD') resultado = monto * (2100 / cotizacion);
+            else resultado = 1;
+
+            document.getElementById('valResultado').textContent = '$' + resultado.toFixed(4);
+        }
+
+        function copiarWhatsAppDivisas() {
+            const texto = `🌍 CONVERSIÓN DE DIVISAS
+${document.getElementById('monedaOrig').options[document.getElementById('monedaOrig').selectedIndex].text}: $${document.getElementById('inputMonto').value}
+→ ${document.getElementById('monedaDest').options[document.getElementById('monedaDest').selectedIndex].text}: $${document.getElementById('valResultado').textContent}
+Cotización: MEP`;
+            navigator.clipboard.writeText(texto).then(() => alert('¡Copiado al portapapeles para WhatsApp!'));
+        }
+
+        // === CÁLCULOS DE PRECIO Y MARGEN ===
+        function calcularPrecio(e) {
+            e.preventDefault();
+            const costo = parseFloat(document.getElementById('inputCosto').value) || 100;
+            const margen = parseFloat(document.getElementById('inputMargen').value) || 50;
+            const impuestos = parseFloat(document.getElementById('inputImpuestos').value) || 0;
+
+            const precioConMargen = costo * (1 + margen / 100);
+            const precioFinal = precioConMargen * (1 + impuestos / 100);
+            const gananciaNeta = precioFinal - costo;
+
+            document.getElementById('valPrecio').textContent = '$' + precioFinal.toFixed(2);
+        }
+
+        function copiarWhatsAppPrecio() {
+            const texto = `💰 PRECIO Y MARGEN
+Costo base: $${document.getElementById('inputCosto').value}
+Margen: ${document.getElementById('inputMargen').value}%
+
+======
+Precio: $${document.getElementById('valPrecio').textContent}
+Ganancia: $${(document.getElementById('valPrecio').textContent).split('$')[1].toFixed(2)}`;
+            navigator.clipboard.writeText(texto).then(() => alert('¡Copiado al portapapeles para WhatsApp!'));
+        }
+
+        // === CÁLCULOS DE IMPRESIÓN 3D ===
+        function calcularImpresion(e) {
+            e.preventDefault();
+            const tipo = document.getElementById('tipoMaterial').value;
+            const cantidad = parseFloat(document.getElementById('inputMaterial').value) || 100;
+            const costoUnitario = parseFloat(document.getElementById('inputCostoMaterial').value) || 30;
+            const merma = parseFloat(document.getElementById('inputMerma').value) || 10;
+            const horas = parseFloat(document.getElementById('inputHoras').value) || 5;
+            const costoHora = parseFloat(document.getElementById('inputCostoHora').value) || 10;
+            const posprocesado = parseFloat(document.getElementById('inputPosprocesado').value) || 1;
+            const extras = parseFloat(document.getElementById('inputExtras').value) || 0;
+            const margenProducto = parseFloat(document.getElementById('inputProducto').value) || 100;
+
+            let costoMaterial;
+            if (tipo === 'filamento') {
+                costoMaterial = cantidad * (costoUnitario / 1000) * (1 + merma / 100);
+            } else {
+                costoMaterial = cantidad * (costoUnitario / 1000) * (1 + merma / 100);
+            }
+
+            const costoMachina = horas * costoHora;
+            const costoPosprocesado = posprocesado * 10;
+            const costoTotal = costoMaterial + costoMachina + costoPosprocesado + extras;
+            const precioSugerido = costoTotal * (1 + margenProducto / 100);
+            const gananciaNeta = precioSugerido - costoTotal;
+
+            document.getElementById('valImpresion').textContent = '$' + precioSugerido.toFixed(2);
+        }
+
+        function copiarWhatsAppImpresion() {
+            const texto = `🛠️ PRESUPUESTO IMPRESIÓN 3D
+Material: ${document.getElementById('tipoMaterial').options[document.getElementById('tipoMaterial').selectedIndex].text}
+Cantidad: ${document.getElementById('inputMaterial').value} g/ml
+
+======
+Material: $${(document.getElementById('inputMaterial').value * (document.getElementById('inputCostoMaterial').value / 1000) * (1 + document.getElementById('inputMerma').value / 100)).toFixed(2)}
+Máquina: $${(document.getElementById('inputHoras').value * document.getElementById('inputCostoHora').value).toFixed(2)}
+Posprocesado: $${(document.getElementById('inputPosprocesado').value * 10).toFixed(2)}
+Extras: $${document.getElementById('inputExtras').value}
+
+Costo total: $${(document.getElementById('inputMaterial').value * (document.getElementById('inputCostoMaterial').value / 1000) * (1 + document.getElementById('inputMerma').value / 100) + document.getElementById('inputHoras').value * document.getElementById('inputCostoHora').value + document.getElementById('inputPosprocesado').value * 10 + document.getElementById('inputExtras').value).toFixed(2)}
+
+Precio: $${document.getElementById('valImpresion').textContent}
+Ganancia: $${(document.getElementById('valImpresion').textContent).split('$')[1].toFixed(2)}`;
+            navigator.clipboard.writeText(texto).then(() => alert('¡Copiado al portapapeles para WhatsApp!'));
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('section').forEach(sec => sec.style.display = sec.id === sectionId ? 'block' : 'none');
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.innerText.toLowerCase().trim().includes(sectionId.toLowerCase().replace(/[^a-z]/g, ''))) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
